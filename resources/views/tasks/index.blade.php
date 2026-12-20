@@ -9,6 +9,7 @@
         ul { list-style: none; padding: 0; }
         li, .add { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
         .important { color: #a15c00; font-size: .85rem; margin-left: .5rem; }
+        .number { color: #666; margin-right: .25rem; }
         .late { color: #b00020; font-size: .85rem; margin-left: .5rem; }
         li { padding: .4rem 0; border-bottom: 1px solid #ddd; }
         .title { flex: 1; overflow-wrap: anywhere; }
@@ -37,6 +38,7 @@
         @forelse ($tasks as $task)
             <li>
                 <span @class(['title', 'done' => $task->done])>
+                    <span class="number">#{{ $task->id }}</span>
                     {{ $task->title }}
                     @if ($task->important)
                         <strong class="important">Importante</strong>

@@ -90,3 +90,9 @@ it('toggles the priority', function () {
     $this->patch("/tasks/{$task->id}/priority");
     expect($task->refresh()->important)->toBeFalse();
 });
+
+it('shows the task number', function () {
+    $task = Task::factory()->create();
+
+    $this->get('/')->assertSee('#'.$task->id);
+});
