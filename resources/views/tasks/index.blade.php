@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mes tâches</title>
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
+        body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 3rem auto; padding: 0 1rem; }
         ul { list-style: none; padding: 0; }
-        li, .add { display: flex; gap: .5rem; align-items: center; }
+        li, .add { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .late { color: #b00020; font-size: .85rem; margin-left: .5rem; }
         li { padding: .4rem 0; border-bottom: 1px solid #ddd; }
         .title { flex: 1; overflow-wrap: anywhere; }
         .done { text-decoration: line-through; color: #888; }
@@ -20,16 +21,28 @@
     <form class="add" method="POST" action="{{ route('tasks.store') }}">
         @csrf
         <input name="title" value="{{ old('title') }}" placeholder="Nouvelle tâche" aria-label="Nouvelle tâche" required maxlength="255">
+        <input type="date" name="due_date" value="{{ old('due_date') }}" aria-label="Date d'échéance">
         <button>Ajouter</button>
     </form>
-    @error('title')
-        <p role="alert">{{ $message }}</p>
-    @enderror
+    @if ($errors->any())
+        <p role="alert">{{ $errors->first() }}</p>
+    @endif
 
     <ul>
         @forelse ($tasks as $task)
             <li>
-                <span @class(['title', 'done' => $task->done])>{{ $task->title }}</span>
+                <span @class(['title', 'done' => $task->done])>
+                    {{ $task->title }}
+                    @if ($task->isOverdue())
+                        <strong class="late">En retard</strong>
+                    @endif
+                </span>
+                <form method="POST" action="{{ route('tasks.due-date', $task) }}">
+                    @csrf
+                    @method('PATCH')
+                    <input type="date" name="due_date" value="{{ $task->due_date?->format('Y-m-d') }}" aria-label="Date d'échéance de {{ $task->title }}">
+                    <button>Dater</button>
+                </form>
                 <form method="POST" action="{{ route('tasks.toggle', $task) }}">
                     @csrf
                     @method('PATCH')

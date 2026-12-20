@@ -16,7 +16,18 @@ class TaskController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Task::create($request->validate(['title' => ['required', 'string', 'max:255']]));
+        Task::create($request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'due_date' => ['nullable', 'date_format:Y-m-d'],
+        ]));
+
+        return to_route('tasks.index');
+    }
+
+    public function updateDueDate(Request $request, Task $task): RedirectResponse
+    {
+        // Une valeur vide retire la date d'échéance.
+        $task->update($request->validate(['due_date' => ['present', 'nullable', 'date_format:Y-m-d']]));
 
         return to_route('tasks.index');
     }
