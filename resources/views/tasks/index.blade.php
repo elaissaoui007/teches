@@ -8,6 +8,7 @@
         body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 3rem auto; padding: 0 1rem; }
         ul { list-style: none; padding: 0; }
         li, .add { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .important { color: #a15c00; font-size: .85rem; margin-left: .5rem; }
         .late { color: #b00020; font-size: .85rem; margin-left: .5rem; }
         li { padding: .4rem 0; border-bottom: 1px solid #ddd; }
         .title { flex: 1; overflow-wrap: anywhere; }
@@ -22,6 +23,10 @@
         @csrf
         <input name="title" value="{{ old('title') }}" placeholder="Nouvelle tâche" aria-label="Nouvelle tâche" required maxlength="255">
         <input type="date" name="due_date" value="{{ old('due_date') }}" aria-label="Date d'échéance">
+        <select name="important" aria-label="Priorité">
+            <option value="0">Normale</option>
+            <option value="1" @selected(old('important') === '1')>Importante</option>
+        </select>
         <button>Ajouter</button>
     </form>
     @if ($errors->any())
@@ -33,10 +38,18 @@
             <li>
                 <span @class(['title', 'done' => $task->done])>
                     {{ $task->title }}
+                    @if ($task->important)
+                        <strong class="important">Importante</strong>
+                    @endif
                     @if ($task->isOverdue())
                         <strong class="late">En retard</strong>
                     @endif
                 </span>
+                <form method="POST" action="{{ route('tasks.priority', $task) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button>{{ $task->important ? 'Mettre normale' : 'Mettre importante' }}</button>
+                </form>
                 <form method="POST" action="{{ route('tasks.due-date', $task) }}">
                     @csrf
                     @method('PATCH')

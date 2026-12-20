@@ -72,3 +72,21 @@ it('marks only unfinished past tasks as overdue', function () {
         ->and($today->isOverdue())->toBeFalse()
         ->and($done->isOverdue())->toBeFalse();
 });
+
+it('saves the priority, normal by default', function () {
+    $this->post('/tasks', ['title' => 'Simple']);
+    $this->post('/tasks', ['title' => 'Urgent', 'important' => '1']);
+
+    expect(Task::firstWhere('title', 'Simple')->important)->toBeFalse()
+        ->and(Task::firstWhere('title', 'Urgent')->important)->toBeTrue();
+});
+
+it('toggles the priority', function () {
+    $task = Task::factory()->create();
+
+    $this->patch("/tasks/{$task->id}/priority")->assertRedirect('/');
+    expect($task->refresh()->important)->toBeTrue();
+
+    $this->patch("/tasks/{$task->id}/priority");
+    expect($task->refresh()->important)->toBeFalse();
+});

@@ -19,7 +19,15 @@ class TaskController extends Controller
         Task::create($request->validate([
             'title' => ['required', 'string', 'max:255'],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
+            'important' => ['boolean'],
         ]));
+
+        return to_route('tasks.index');
+    }
+
+    public function togglePriority(Task $task): RedirectResponse
+    {
+        $task->update(['important' => ! $task->important]);
 
         return to_route('tasks.index');
     }

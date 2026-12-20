@@ -10,9 +10,9 @@ class Task extends Model
     /** @use HasFactory<\Database\Factories\TaskFactory> */
     use HasFactory;
 
-    protected $fillable = ['title', 'done', 'due_date'];
+    protected $fillable = ['title', 'done', 'due_date', 'important'];
 
-    protected $casts = ['done' => 'boolean', 'due_date' => 'date'];
+    protected $casts = ['done' => 'boolean', 'due_date' => 'date', 'important' => 'boolean'];
 
     public function isOverdue(): bool
     {
